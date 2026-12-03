@@ -25,8 +25,6 @@
   .tabs button[aria-selected="true"] { background:var(--card); color:var(--ink); box-shadow:0 1px 3px rgba(0,0,0,.08); }
   .pick { display:block; width:100%; border:0; margin-bottom:10px; background:#c9a46a; color:#fff;
     padding:16px; border-radius:12px; font-weight:700; font-size:17px; font-family:inherit; cursor:pointer; }
-  .all { display:block; text-align:center; background:var(--ink); color:#fff; text-decoration:none;
-    padding:14px; border-radius:12px; font-weight:600; font-size:15px; }
   .hint { font-size:13px; color:var(--sub); text-align:center; line-height:1.6; margin:12px 0 20px; }
   .view { position:fixed; inset:0; background:rgba(30,27,24,.92); display:none; flex-direction:column;
     align-items:center; justify-content:center; padding:20px; z-index:10; }
@@ -63,7 +61,6 @@
   </div>
 
   <button class="pick" id="pick">🎁 오늘의 한마디 랜덤으로 받기</button>
-  <a class="all" id="all" href="granmama_iphone.zip" download>12장 한 번에 받기 (zip)</a>
 
   <div class="help">
     <h2>인스타 안에서 저장이 안 되면</h2>
@@ -92,7 +89,7 @@
 </div>
 
 <script>
-  const N = 12, all = document.getElementById('all');
+  const N = 12;
   const view = document.getElementById('view'), big = document.getElementById('big'), dl = document.getElementById('dl');
   let dev = 'iphone';
   const nn = i => String(i).padStart(2, '0');
@@ -109,7 +106,6 @@
     show(i, true);
   }
   function render() {
-    all.href = `granmama_${dev}.zip`;
   }
   document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
     document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-selected', x === b));
