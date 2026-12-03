@@ -28,10 +28,6 @@
   .all { display:block; text-align:center; background:var(--ink); color:#fff; text-decoration:none;
     padding:14px; border-radius:12px; font-weight:600; font-size:15px; }
   .hint { font-size:13px; color:var(--sub); text-align:center; line-height:1.6; margin:12px 0 20px; }
-  .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
-  .grid a { display:block; border-radius:12px; overflow:hidden; background:var(--card);
-    box-shadow:0 1px 4px rgba(0,0,0,.08); aspect-ratio:1179/2556; }
-  .grid img { width:100%; height:100%; object-fit:cover; display:block; }
   .view { position:fixed; inset:0; background:rgba(30,27,24,.92); display:none; flex-direction:column;
     align-items:center; justify-content:center; padding:20px; z-index:10; }
   .view.open { display:flex; }
@@ -58,7 +54,7 @@
   <header>
     <div class="handle">@rich__granmama</div>
     <h1>할머니의 한마디 배경화면</h1>
-    <p class="lead">힘들 때 꺼내 보는 할머니의 한마디,<br>잠금화면에 두고 매일 보렴 🤍<br>12장 모두 무료예요.</p>
+    <p class="lead">힘들 때 꺼내 보는 할머니의 한마디,<br>잠금화면에 두고 매일 보렴 🤍<br>버튼을 누르면 한 장씩 뽑아 줄게요.</p>
   </header>
 
   <div class="tabs" role="tablist">
@@ -68,9 +64,6 @@
 
   <button class="pick" id="pick">🎁 오늘의 한마디 랜덤으로 받기</button>
   <a class="all" id="all" href="granmama_iphone.zip" download>12장 한 번에 받기 (zip)</a>
-  <p class="hint">한 장씩 받으려면 사진을 누른 뒤<br><b>사진을 길게 눌러 ‘사진에 저장’</b>을 고르세요.</p>
-
-  <div class="grid" id="grid"></div>
 
   <div class="help">
     <h2>인스타 안에서 저장이 안 되면</h2>
@@ -99,7 +92,7 @@
 </div>
 
 <script>
-  const N = 12, grid = document.getElementById('grid'), all = document.getElementById('all');
+  const N = 12, all = document.getElementById('all');
   const view = document.getElementById('view'), big = document.getElementById('big'), dl = document.getElementById('dl');
   let dev = 'iphone';
   const nn = i => String(i).padStart(2, '0');
@@ -116,14 +109,6 @@
     show(i, true);
   }
   function render() {
-    grid.innerHTML = '';
-    for (let i = 1; i <= N; i++) {
-      const a = document.createElement('a');
-      a.href = `${dev}/${nn(i)}.png`;
-      a.innerHTML = `<img src="thumb/${nn(i)}.jpg" alt="할머니의 한마디 배경화면 ${i}" loading="lazy">`;
-      a.onclick = e => { e.preventDefault(); show(i, false); };
-      grid.appendChild(a);
-    }
     all.href = `granmama_${dev}.zip`;
   }
   document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
