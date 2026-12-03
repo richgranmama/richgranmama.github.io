@@ -52,7 +52,7 @@
   <header>
     <div class="handle">@rich__granmama</div>
     <h1>할머니의 한마디 배경화면</h1>
-    <p class="lead">힘들 때 꺼내 보는 할머니의 한마디,<br>잠금화면에 두고 매일 보렴 🤍<br>버튼을 누르면 한 장씩 뽑아 줄게요.</p>
+    <p class="lead">힘들 때 꺼내 보는 할머니의 한마디,<br>잠금화면에 두고 매일 보렴 🤍<br>버튼을 누르면 한 장씩 뽑아 줄게요.<br>새 한마디가 올라올 때마다 계속 늘어나요.</p>
   </header>
 
   <div class="tabs" role="tablist">
@@ -89,10 +89,10 @@
 </div>
 
 <script>
-  const N = 12;
+  let NUMS = [10,16,21,28,30,31,54,64,95,99,110,112];
   const view = document.getElementById('view'), big = document.getElementById('big'), dl = document.getElementById('dl');
   let dev = 'iphone';
-  const nn = i => String(i).padStart(2, '0');
+  const nn = i => String(i).padStart(3, '0');
   let last = 0;
   function show(i, random) {
     const src = `${dev}/${nn(i)}.png`;
@@ -102,7 +102,7 @@
     view.classList.add('open');
   }
   function pick() {
-    let i; do { i = 1 + Math.floor(Math.random() * N); } while (i === last && N > 1);
+    let i; do { i = NUMS[Math.floor(Math.random() * NUMS.length)]; } while (i === last && NUMS.length > 1);
     show(i, true);
   }
   function render() {
@@ -118,7 +118,9 @@
   // 갤럭시 폰이면 갤럭시 탭으로 시작
   if (/Android/i.test(navigator.userAgent)) document.querySelector('[data-dev="galaxy"]').click(); else render();
   // 링크로 들어오면 바로 랜덤 한 장을 보여 줌 (닫으면 전체 목록)
-  pick();
+  // 새로 올라온 카드까지 포함한 목록을 받아 온 뒤 한 장 뽑기
+  fetch('list.json?' + Date.now()).then(r => r.json()).then(l => { if (l.length) NUMS = l; })
+    .catch(() => {}).finally(pick);
 </script>
 </body>
 </html>
