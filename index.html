@@ -23,6 +23,8 @@
   .tabs button { flex:1; border:0; background:transparent; padding:10px 0; font-size:15px;
     border-radius:9px; color:var(--sub); font-weight:600; font-family:inherit; }
   .tabs button[aria-selected="true"] { background:var(--card); color:var(--ink); box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  .pick { display:block; width:100%; border:0; margin-bottom:10px; background:#c9a46a; color:#fff;
+    padding:16px; border-radius:12px; font-weight:700; font-size:17px; font-family:inherit; cursor:pointer; }
   .all { display:block; text-align:center; background:var(--ink); color:#fff; text-decoration:none;
     padding:14px; border-radius:12px; font-weight:600; font-size:15px; }
   .hint { font-size:13px; color:var(--sub); text-align:center; line-height:1.6; margin:12px 0 20px; }
@@ -34,6 +36,10 @@
     align-items:center; justify-content:center; padding:20px; z-index:10; }
   .view.open { display:flex; }
   .view img { max-height:74vh; max-width:100%; border-radius:14px; }
+  .view .gift { color:#fff; font-size:17px; font-weight:700; margin:0 0 12px; display:none; }
+  .view.random .gift { display:block; }
+  .view .again { background:#c9a46a; border-color:#c9a46a; display:none; }
+  .view.random .again { display:inline-block; }
   .view p { color:#f3ece3; font-size:14px; margin:14px 0 10px; text-align:center; line-height:1.6; }
   .view .row { display:flex; gap:10px; }
   .view a, .view button { border:0; border-radius:10px; padding:11px 18px; font-size:15px; font-weight:600;
@@ -60,6 +66,7 @@
     <button role="tab" aria-selected="false" data-dev="galaxy">갤럭시</button>
   </div>
 
+  <button class="pick" id="pick">🎁 오늘의 한마디 랜덤으로 받기</button>
   <a class="all" id="all" href="granmama_iphone.zip" download>12장 한 번에 받기 (zip)</a>
   <p class="hint">한 장씩 받으려면 사진을 누른 뒤<br><b>사진을 길게 눌러 ‘사진에 저장’</b>을 고르세요.</p>
 
@@ -81,9 +88,11 @@
 </main>
 
 <div class="view" id="view" role="dialog" aria-modal="true">
+  <div class="gift">🎁 오늘 너에게 온 할머니의 한마디</div>
   <img id="big" alt="">
   <p>사진을 길게 눌러 ‘사진에 저장’ 하세요.</p>
   <div class="row">
+    <button class="again" id="again">다시 뽑기</button>
     <a id="dl" download>파일로 받기</a>
     <button id="close">닫기</button>
   </div>
@@ -94,15 +103,25 @@
   const view = document.getElementById('view'), big = document.getElementById('big'), dl = document.getElementById('dl');
   let dev = 'iphone';
   const nn = i => String(i).padStart(2, '0');
+  let last = 0;
+  function show(i, random) {
+    const src = `${dev}/${nn(i)}.png`;
+    big.src = src; dl.href = src; last = i;
+    dl.setAttribute('download', `할머니의한마디_${dev === 'iphone' ? '아이폰' : '갤럭시'}_${nn(i)}.png`);
+    view.classList.toggle('random', random);
+    view.classList.add('open');
+  }
+  function pick() {
+    let i; do { i = 1 + Math.floor(Math.random() * N); } while (i === last && N > 1);
+    show(i, true);
+  }
   function render() {
     grid.innerHTML = '';
     for (let i = 1; i <= N; i++) {
       const a = document.createElement('a');
       a.href = `${dev}/${nn(i)}.png`;
       a.innerHTML = `<img src="thumb/${nn(i)}.jpg" alt="할머니의 한마디 배경화면 ${i}" loading="lazy">`;
-      a.onclick = e => { e.preventDefault(); big.src = a.href; dl.href = a.href;
-        dl.setAttribute('download', `할머니의한마디_${dev === 'iphone' ? '아이폰' : '갤럭시'}_${nn(i)}.png`);
-        view.classList.add('open'); };
+      a.onclick = e => { e.preventDefault(); show(i, false); };
       grid.appendChild(a);
     }
     all.href = `granmama_${dev}.zip`;
@@ -113,7 +132,12 @@
   });
   document.getElementById('close').onclick = () => view.classList.remove('open');
   view.onclick = e => { if (e.target === view) view.classList.remove('open'); };
-  render();
+  document.getElementById('pick').onclick = pick;
+  document.getElementById('again').onclick = pick;
+  // 갤럭시 폰이면 갤럭시 탭으로 시작
+  if (/Android/i.test(navigator.userAgent)) document.querySelector('[data-dev="galaxy"]').click(); else render();
+  // 링크로 들어오면 바로 랜덤 한 장을 보여 줌 (닫으면 전체 목록)
+  pick();
 </script>
 </body>
 </html>
